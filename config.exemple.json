@@ -1,0 +1,97 @@
+{
+ "profils": [
+  {
+   "id": "bureau",
+   "nom": "Bureau",
+   "sections": [
+    {
+     "nom": "Lancer",
+     "touches": [
+      {"id": "claude", "nom": "Claude", "icone": "claude.svg", "ouvrir": ["explorer.exe", "shell:AppsFolder\\Claude_pzs8sxrjxfjjc!Claude"]},
+      {"id": "brave", "nom": "Brave", "icone": "brave.svg", "ouvrir": ["%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe"]},
+      {"id": "twitter", "nom": "Twitter", "icone": "twitter.svg", "ouvrir": ["%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe", "https://x.com"]},
+      {"id": "ksp", "nom": "KSP", "icone": "ksp.svg", "ouvrir": "steam://rungameid/220200"}
+     ]
+    },
+    {
+     "nom": "PC",
+     "touches": [
+      {"id": "capture", "nom": "Capture", "icone": "capture.svg", "clavier": ["win", "printscreen"]},
+      {"id": "bureau", "nom": "Afficher le bureau", "icone": "bureau.svg", "clavier": ["win", "d"]}
+     ]
+    },
+    {
+     "nom": "Son",
+     "touches": [
+      {"id": "muet", "nom": "Muet", "icone": "muet.svg", "clavier": ["mute"]},
+      {"id": "volmoins", "nom": "Volume moins", "icone": "volmoins.svg", "clavier": ["voldown"], "repetition": true, "duree_ms": 30},
+      {"id": "volplus", "nom": "Volume plus", "icone": "volplus.svg", "clavier": ["volup"], "repetition": true, "duree_ms": 30},
+      {"id": "precedent", "nom": "Précédent", "icone": "precedent.svg", "clavier": ["prev"]},
+      {"id": "lecture", "nom": "Lecture ou pause", "icone": "lecture.svg", "clavier": ["playpause"]},
+      {"id": "suivant", "nom": "Suivant", "icone": "suivant.svg", "clavier": ["next"]}
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ksp",
+   "nom": "KSP",
+   "applis": [
+    "KSP_x64.exe"
+   ],
+   "sections": [
+    {
+     "nom": "Vol",
+     "touches": [
+      {"id": "etage", "nom": "Étage", "icone": "etage.svg", "clavier": ["space"], "securite": 200},
+      {"id": "couper", "nom": "Couper les gaz", "icone": "couper.svg", "clavier": ["x"]},
+      {"id": "plein", "nom": "Plein gaz", "icone": "plein.svg", "clavier": ["w"]},
+      {"id": "abandon", "nom": "Abandon", "icone": "abandon.svg", "clavier": ["backspace"], "securite": 1000},
+      {"id": "gazmoins", "nom": "Gaz moins", "icone": "gazmoins.svg", "clavier": ["ctrl"], "maintien": true},
+      {"id": "gazplus", "nom": "Gaz plus", "icone": "gazplus.svg", "clavier": ["shift"], "maintien": true},
+      {"id": "sas", "nom": "SAS", "icone": "sas.svg", "clavier": ["t"]},
+      {"id": "rcs", "nom": "RCS", "icone": "rcs.svg", "clavier": ["r"]}
+     ]
+    },
+    {
+     "nom": "Systèmes",
+     "touches": [
+      {"id": "train", "nom": "Train", "icone": "train.svg", "clavier": ["g"]},
+      {"id": "lumieres", "nom": "Lumières", "icone": "lumieres.svg", "clavier": ["u"]},
+      {"id": "freins", "nom": "Freins", "icone": "freins.svg", "clavier": ["b"], "maintien": true},
+      {"id": "carte", "nom": "Carte", "icone": "carte.svg", "clavier": ["m"]},
+      {"id": "tempsmoins", "nom": "Temps moins", "icone": "tempsmoins.svg", "clavier": ["oem_period"]},
+      {"id": "tempsstop", "nom": "Temps normal", "icone": "tempsstop.svg", "clavier": ["oem_3"]},
+      {"id": "tempsplus", "nom": "Temps plus", "icone": "tempsplus.svg", "clavier": ["oem_2"]},
+      {"id": "camera", "nom": "Caméra", "icone": "camera.svg", "clavier": ["v"]}
+     ]
+    },
+    {
+     "nom": "Partie",
+     "touches": [
+      {"id": "sauver", "nom": "Sauvegarde rapide", "icone": "sauver.svg", "clavier": ["f5"]},
+      {"id": "charger", "nom": "Charger la sauvegarde rapide", "icone": "charger.svg", "clavier": ["f9"], "duree_ms": 1500, "securite": true},
+      {"id": "photo", "nom": "Capture KSP", "icone": "photo.svg", "clavier": ["f1"]},
+      {"id": "interface", "nom": "Masquer l'interface", "icone": "interface.svg", "clavier": ["f2"]},
+      {"id": "pause", "nom": "Pause", "icone": "pause.svg", "clavier": ["escape"]}
+     ]
+    },
+    {
+     "nom": "Groupes d'action",
+     "touches": [
+      {"id": "groupe1", "nom": "Groupe 1", "icone": "groupe1.svg", "clavier": ["1"]},
+      {"id": "groupe2", "nom": "Groupe 2", "icone": "groupe2.svg", "clavier": ["2"]},
+      {"id": "groupe3", "nom": "Groupe 3", "icone": "groupe3.svg", "clavier": ["3"]},
+      {"id": "groupe4", "nom": "Groupe 4", "icone": "groupe4.svg", "clavier": ["4"]},
+      {"id": "groupe5", "nom": "Groupe 5", "icone": "groupe5.svg", "clavier": ["5"]},
+      {"id": "groupe6", "nom": "Groupe 6", "icone": "groupe6.svg", "clavier": ["6"]},
+      {"id": "groupe7", "nom": "Groupe 7", "icone": "groupe7.svg", "clavier": ["7"]},
+      {"id": "groupe8", "nom": "Groupe 8", "icone": "groupe8.svg", "clavier": ["8"]},
+      {"id": "groupe9", "nom": "Groupe 9", "icone": "groupe9.svg", "clavier": ["9"]},
+      {"id": "groupe10", "nom": "Groupe 10", "icone": "groupe10.svg", "clavier": ["0"]}
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Deck : associer le téléphone</title>
+<style>body{font:18px/1.5 system-ui;background:#12161f;color:#eef1f7;display:grid;place-items:center;min-height:100vh;margin:0}main{text-align:center;max-width:34rem;padding:2rem}.qr{background:#fff;padding:16px;border-radius:14px;display:inline-block;margin:1rem}.qr svg{display:block;width:260px;height:260px}code{word-break:break-all;font-size:14px;color:#a9b4c8}select{font:inherit;padding:.3rem}</style>
+<main><h1>Scanne avec ton téléphone</h1><p>Même Wi-Fi que ce PC. Le lien donne accès aux touches : garde-le pour toi.</p>
+<div class="qr" id="q"></div><p id="w" hidden>Si la page ne s'ouvre pas, essaie une autre adresse : <select id="s"></select></p><code id="l"></code></main>
+<script src="/qrcode.js"></script><script>
+fetch('/pc.json').then(r=>r.json()).then(({liens})=>{
+ const s=document.getElementById('s');
+ if(!liens.length){document.getElementById('q').textContent='';document.getElementById('l').textContent='Aucun réseau détecté.';return}
+ liens.forEach(l=>s.add(new Option(new URL(l).hostname,l)));document.getElementById('w').hidden=liens.length<2;
+ const show=()=>{const q=qrcode(0,'M');q.addData(s.value);q.make();document.getElementById('q').innerHTML=q.createSvgTag({scalable:true,margin:0});document.getElementById('l').textContent=s.value};
+ s.onchange=show;show()});
+</script></html>

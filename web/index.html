@@ -1,0 +1,104 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#12161f"><title>Deck</title><link rel="icon" type="image/png" sizes="192x192" href="/icones/deck-192.png"><link rel="apple-touch-icon" sizes="192x192" href="/icones/deck-192.png"><link rel="manifest" href="/icones/manifest.json" crossorigin="use-credentials">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#12161f;color:#eef1f7;font:16px/1.3 system-ui,sans-serif;overscroll-behavior:none}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0}
+header{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:8px 10px;background:#12161f}
+#tabs{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+.tab,.tool{min-height:44px;padding:0 14px;border-radius:10px;background:#1e2533;white-space:nowrap}
+.tool{padding:0;min-width:44px;display:grid;place-items:center}
+.tab[aria-selected=true]{background:#eef1f7;color:#12161f;font-weight:600}
+#dot{width:12px;height:12px;border-radius:50%;background:#e5484d;flex:none;margin:0 4px}
+#dot.ok{background:#46c277}
+#msg{position:fixed;z-index:3;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:10px;background:#8c2630;text-align:center;pointer-events:none}
+#msg.bien{background:#1d6b41}
+h2{font-size:14px;font-weight:500;color:#a9b4c8;margin:14px 12px 6px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:8px;padding:0 10px}
+.k{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#2a3346;touch-action:manipulation;transition:transform .06s}
+.k.hold,.k.safe,.k.rep{touch-action:none}
+.k img{width:100%;height:100%;display:block;pointer-events:none}
+.k.on{transform:scale(.93);filter:brightness(1.3)}
+.k.err{outline:4px solid #e5484d}
+.k.safe::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:0;background:#ffe27a}
+.k.safe.arm::after{width:100%;transition:width var(--delai,450ms) linear}
+.k.safe::before{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;background:#0006}
+.off .grid{opacity:.35}
+main{padding-bottom:20px}
+@media (prefers-reduced-motion:reduce){.k{transition:none}}
+</style></head><body>
+<header><div id="tabs" role="tablist"></div><span id="dot" role="img" aria-label="Déconnecté"></span>
+<button class="tool" id="size" aria-label="Taille des touches"><svg width="22" height="22" fill="currentColor"><path d="M2 2h8v8H2zM12 2h8v8h-8zM2 12h8v8H2zM12 12h8v8h-8z"/></svg></button>
+<button class="tool" id="full" aria-label="Plein écran"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5"/></svg></button></header>
+<div id="msg" role="status" hidden></div><main id="main"></main>
+<script>
+const $=i=>document.getElementById(i),store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let conf={profils:[]},cur='',es=null,last=0,retry=0,online=false;
+let hush=0;const say=(t,ok)=>{clearTimeout(hush);$('msg').textContent=t||'';$('msg').hidden=!t;$('msg').classList.toggle('bien',!!ok);if(ok&&t)hush=setTimeout(()=>say(''),2500)};
+function setOnline(v){online=v;$('dot').classList.toggle('ok',v);$('dot').setAttribute('aria-label',v?'Connecté':'Déconnecté');document.body.classList.toggle('off',!v)}
+const releases=new Set();
+function show(id){
+  releases.forEach(f=>f());
+  const p=conf.profils.find(x=>x.id===id)||conf.profils[0];if(!p)return;cur=p.id;
+  $('tabs').replaceChildren(...conf.profils.map(x=>{const b=document.createElement('button');b.className='tab';b.role='tab';b.textContent=x.nom;b.setAttribute('aria-selected',x.id===cur);b.onclick=()=>show(x.id);return b}));
+  $('main').replaceChildren(...p.sections.flatMap(s=>{const g=document.createElement('div');g.className='grid';g.append(...s.touches.map(key));if(!s.nom)return[g];const h=document.createElement('h2');h.textContent=s.nom;return[h,g]}));
+}
+async function send(id,phase){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+  try{const r=await fetch('/api/touche',{method:'POST',headers:{'Content-Type':'application/json','X-Deck':'1'},body:JSON.stringify({id,phase}),signal:c.signal,keepalive:phase==='relache'});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(e.erreur||'erreur '+r.status)}const d=await r.json().catch(()=>({}));say(d.message,true)}
+  finally{clearTimeout(t)}
+}
+function key(t){
+  const b=document.createElement('button');b.className='k'+(t.mode==='maintien'?' hold':t.mode==='securite'?' safe':t.mode==='repetition'?' rep':'');b.setAttribute('aria-label',t.nom);
+  if(t.icone){const i=new Image();i.src='/icones/'+encodeURIComponent(t.icone);i.alt='';i.onerror=()=>b.textContent=t.nom;b.append(i)}else b.textContent=t.nom;
+  const buzz=n=>navigator.vibrate&&navigator.vibrate(n);
+  const fail=e=>{b.classList.add('err');setTimeout(()=>b.classList.remove('err'),700);say(e.name==='AbortError'||e instanceof TypeError?'Le PC ne répond pas.':e.message)};
+  const fire=()=>{buzz(15);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),130);send(t.id,'appui').catch(fail)};
+  b.oncontextmenu=e=>e.preventDefault();
+  const wait=t.delai||450;b.style.setProperty('--delai',wait+'ms');
+  if(t.mode==='appui'){b.onclick=fire;return b}
+  let timer=0,chain=Promise.resolve(),down=false,fired=false;
+  // Répétition : une impulsion tout de suite, puis en continu tant que le doigt reste posé
+  if(t.mode==='repetition'){
+    const stop=()=>{down=false;releases.delete(stop);b.classList.remove('on')};
+    b.onpointerdown=async e=>{if(down||e.button)return;down=true;releases.add(stop);b.setPointerCapture(e.pointerId);b.classList.add('on');buzz(15);
+      const run=timer=Date.now()+Math.random();
+      try{await send(t.id,'appui');await new Promise(r=>setTimeout(r,300));
+        while(down&&timer===run){await send(t.id,'appui');await new Promise(r=>setTimeout(r,40))}}catch(x){stop();fail(x)}};
+    b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;return b}
+  const stop=()=>{if(!down)return;down=false;releases.delete(stop);b.classList.remove('on','arm');
+    if(t.mode==='maintien'){clearInterval(timer);chain=chain.then(()=>send(t.id,'relache')).catch(fail)}else{clearTimeout(timer);if(!fired)say(`${t.nom} : garde le doigt appuyé jusqu'au bout de la barre.`)}};
+  b.onpointerdown=e=>{if(down||e.button)return;down=true;releases.add(stop);b.setPointerCapture(e.pointerId);
+    if(t.mode==='maintien'){buzz(15);b.classList.add('on');let busy=false;
+      const beat=()=>{if(busy)return;busy=true;chain=chain.then(()=>down&&send(t.id,'maintien')).catch(fail).finally(()=>busy=false)};
+      beat();timer=setInterval(beat,400)}
+    else{fired=false;b.classList.add('arm');timer=setTimeout(()=>{fired=true;stop();buzz([30,40,30]);fire()},wait)}};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=stop;
+  return b;
+}
+async function load(){const r=await fetch('/api/config');if(r.status===401){say('Téléphone non associé : rescanne le QR code sur le PC.');throw Error('401')}conf=await r.json();say(conf.erreur)}
+function connect(){
+  clearTimeout(retry);if(es)es.close();last=Date.now();
+  const s=es=new EventSource('/api/flux');
+  s.onmessage=async e=>{if(s!==es)return;last=Date.now();const m=JSON.parse(e.data);
+    try{if(!online){await load();if(s!==es)return;setOnline(true);show(m.id||cur)}
+      else if(m.type==='config'){await load();show(cur)}
+      else if(m.type==='profil')show(m.id)}catch{}};
+  s.onerror=()=>{if(s!==es)return;s.close();setOnline(false);retry=setTimeout(connect,1000)};
+}
+setInterval(()=>{if(!document.hidden&&Date.now()-last>8000){setOnline(false);connect()}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releases.forEach(f=>f());else{if(!online||Date.now()-last>4000)connect();awake()}});
+addEventListener('online',connect);
+// Garde l'écran allumé : API officielle si dispo (HTTPS), sinon petite vidéo muette en boucle
+let vid=null;async function awake(){
+  if(navigator.wakeLock){try{await navigator.wakeLock.request('screen');return}catch{}}
+  if(!vid){vid=document.createElement('video');vid.src='/veille.mp4';vid.loop=true;vid.playsInline=true;vid.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(vid)}
+  vid.play().catch(()=>{});
+}
+addEventListener('click',()=>{if(!vid||vid.paused)awake()});
+const sizes=[3,4,5,6];function cols(){const n=+store.get('cols')||4,wide=innerWidth>innerHeight;document.documentElement.style.setProperty('--cols',wide?n*2:n)}
+$('size').onclick=()=>{const n=+store.get('cols')||4;store.set('cols',sizes[(sizes.indexOf(n)+1)%sizes.length]);cols()};
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+addEventListener('resize',cols);cols();setOnline(false);connect();
+</script></body></html>
